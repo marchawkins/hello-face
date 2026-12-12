@@ -1,6 +1,7 @@
 {
   "name": "hello-face",
-  "author": "MakeAwesomeHappen",
+  "author": "Marc Hawkins",
+  "license": "MIT",
   "version": "1.0.0",
   "keywords": ["pebble-app"],
   "private": true,
