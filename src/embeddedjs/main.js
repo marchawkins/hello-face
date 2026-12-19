@@ -14,7 +14,7 @@ function getFont(name, size) {
 }
 
 const timeFont = getFont("NotoSans-Bold", 72);
-const dateFont = new render.Font("Gothic-Bold", 24);
+const dateFont = new render.Font("Gothic-Bold", 28);
 const black = render.makeColor(0, 0, 0);
 const white = render.makeColor(255, 255, 255);
 // Inverted = white on black.
@@ -23,9 +23,8 @@ const fg = INVERTED ? white : black;
 const bg = INVERTED ? black : white;
 const red = render.makeColor(255, 0, 0);
 const green = render.makeColor(0, 170, 0);
-const batteryFont = new render.Font("Gothic-Bold", 18);
-const tempFont = new render.Font("Gothic-Bold", 24);
-const hiLoFont = new render.Font("Gothic-Regular", 14);
+// Shared by the battery percentage and the temperature so the two corners match.
+const statusFont = new render.Font("Gothic-Bold", 24);
 const sunColor = render.makeColor(255, 170, 0);
 const yellow = render.makeColor(255, 255, 0);
 const cloudColor = render.makeColor(170, 170, 170);
@@ -158,17 +157,16 @@ function drawWeatherIcon(code, day, x, y) {
 	}
 }
 
-// Weather in the top-left corner: icon, current temperature, high/low below.
+// Weather in the top-left corner: icon and current temperature, mirroring
+// the battery in the top-right.
 function drawWeather() {
 	const x = WEATHER_MARGIN, y = WEATHER_MARGIN;
 	if (!weather) {
-		render.drawText("--°", tempFont, fg, x, y - 4);
+		render.drawText("--°", statusFont, fg, x, y);
 		return;
 	}
-	drawWeatherIcon(weather.code, weather.day, x, y);
-	render.drawText(`${weather.temp}°`, tempFont, fg, x + ICON_SIZE + 4, y - 4);
-	render.drawText(`H ${weather.high}° L ${weather.low}°`, hiLoFont, fg,
-		x, y + ICON_SIZE + 2);
+	drawWeatherIcon(weather.code, weather.day, x, y + ((statusFont.height - ICON_SIZE) / 2 | 0));
+	render.drawText(`${weather.temp}°`, statusFont, fg, x + ICON_SIZE + 4, y);
 }
 
 // 7x12 lightning bolt, top right to bottom left.
@@ -186,7 +184,7 @@ function drawBolt(x, y) {
 function drawBattery() {
 	const { percent, charging } = batteryState;
 	const x = render.width - BATT_MARGIN - BATT_NUB_W - BATT_W;
-	const y = BATT_MARGIN + ((batteryFont.height - BATT_H) / 2 | 0);
+	const y = BATT_MARGIN + ((statusFont.height - BATT_H) / 2 | 0);
 
 	// Outline (2px) and nub.
 	render.fillRectangle(fg, x, y, BATT_W, BATT_H);
@@ -201,8 +199,8 @@ function drawBattery() {
 		render.fillRectangle(color, x + 3, y + 3, fillW, BATT_H - 6);
 
 	const label = `${percent}%`;
-	const labelX = x - 4 - render.getTextWidth(label, batteryFont);
-	render.drawText(label, batteryFont, percent <= BATT_LOW ? red : fg,
+	const labelX = x - 4 - render.getTextWidth(label, statusFont);
+	render.drawText(label, statusFont, percent <= BATT_LOW ? red : fg,
 		labelX, BATT_MARGIN);
 
 	// Lightning bolt to the left of the percentage while charging.
