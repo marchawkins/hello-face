@@ -238,7 +238,9 @@ function draw() {
 }
 
 watch.addEventListener("minutechange", () => {
-	if (new Date().getMinutes() % 30 === 0) requestWeather();
+	// Every 30 minutes, and every minute until the first reading arrives
+	// (the first try can fail, e.g. while the phone asks for location access).
+	if (!weather || new Date().getMinutes() % 30 === 0) requestWeather();
 	draw();
 });
 
